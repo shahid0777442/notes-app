@@ -1,0 +1,39 @@
+# Job = ek dafa chalne wala kaam (DB migration). Table banata hai + pehla note daalta hai.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: notes-db-init
+  namespace: notes-app
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: db-init
+          image: notes-app:v1
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: notes-config
+          command:
+            - python
+            - -c
+            - |
+              import sqlite3, time, app   # import par app.init_db() table bana deta hai
+              con = sqlite3.connect(app.DB_PATH)
+              if con.execute("SELECT COUNT(*) FROM notes").fetchone()[0] == 0:
+                  con.execute("INSERT INTO notes VALUES (?,?,?,?)",
+                              ("1", "pehla note (db-init Job ne daala)", int(time.time()), "db-init-job"))
+                  con.commit()
+              print("DB ready:", app.DB_PATH)
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: notes-data

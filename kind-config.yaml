@@ -1,0 +1,20 @@
+# KIND cluster: 1 control-plane + 2 workers
+# EC2 ka port 80 -> control-plane container ka 30080 (Traefik NodePort)
+# EC2 ka port 30007 -> 30007 (app ka direct NodePort, testing ke liye)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: notes-cluster
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # Traefik (Ingress) HTTP
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 30443   # Traefik (Ingress) HTTPS
+        hostPort: 443
+        protocol: TCP
+      - containerPort: 30007   # notes-app NodePort service
+        hostPort: 30007
+        protocol: TCP
+  - role: worker
+  - role: worker

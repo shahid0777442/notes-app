@@ -1,0 +1,15 @@
+# KIND ki default StorageClass "standard" (local-path provisioner) use hogi.
+# Note: local-path volume ek hi node par banta hai, is liye scheduler saare
+# notes-app pods (aur Job) usi node par rakhega. PoC ke liye theek hai;
+# production (EKS) me EFS jaisi ReadWriteMany storage ya asli database lein.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes-data
+  namespace: notes-app
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,16 @@
+# NodePort service: Ingress bhi isi ko use karega, aur direct testing ke liye
+# http://<EC2_PUBLIC_IP>:30007 par bhi khulegi (kind-config me port map hai).
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-service
+  namespace: notes-app
+spec:
+  type: NodePort
+  selector:
+    app: notes-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5000
+      nodePort: 30007

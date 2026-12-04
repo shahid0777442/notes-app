@@ -1,0 +1,13 @@
+# Traefik Helm chart values (KIND ke liye)
+# Service NodePort par: 30080 (HTTP) / 30443 (HTTPS) -> kind-config inhein EC2 ke 80/443 par map karta hai
+service:
+  type: NodePort
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik

@@ -20,6 +20,14 @@ Browser ──► EC2 :80 ──► kind control-plane :30080 ──► Traefik 
                                                                                  PVC /data/notes.db
 ```
 
+📄 **[Implementation report with screenshots](docs/REPORT.md)** — what was deployed on AWS EC2, the output of each step, and the issues found. Also available as a [Word document](docs/Implementation_Report.docx).
+
+## Output
+
+The Notes Board running on the EC2 instance at `http://98.92.49.114:5000`, reporting `healthy` with live uptime and request counts:
+
+![Notes Board UI running on EC2](docs/images/output-ui.png)
+
 ## Project structure
 
 ```
@@ -33,6 +41,9 @@ notes-app/
 ├── k8s/                     # Kubernetes manifests (apply in numbered order)
 ├── kind-config.yaml         # 1 control-plane + 2 workers, port mappings
 ├── traefik-values.yaml      # Helm values for the ingress controller
+├── docs/
+│   ├── REPORT.md            # Implementation report
+│   └── images/              # Report screenshots
 └── README.md
 ```
 
@@ -172,7 +183,8 @@ Browser: `http://<EC2_PUBLIC_IP>:30007`
 ```bash
 helm repo add traefik https://traefik.github.io/charts
 helm repo update
-helm install traefik traefik/traefik -n traefik --create-namespace -f traefik-values.yaml
+# Pin chart 39.0.9: chart 40.x changed its Service values and rejects traefik-values.yaml
+helm install traefik traefik/traefik -n traefik --create-namespace -f traefik-values.yaml --version 39.0.9
 kubectl get pods,svc -n traefik            # svc: NodePort 80:30080, 443:30443
 
 kubectl apply -f k8s/06-ingress.yaml
